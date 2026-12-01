@@ -93,7 +93,7 @@
                 </h3>
                 <div class="space-y-3">
                     <div class="flex justify-between items-center bg-white p-2 rounded-lg border border-emerald-100">
-                        <label class="text-sm font-medium text-emerald-800">Mida graella / espiral</label>
+                        <label class="text-sm font-medium text-emerald-800">Mida</label>
                         <span id="lblIters" class="text-xs font-bold bg-emerald-100 text-emerald-800 px-2 py-1 rounded">8</span>
                     </div>
                     <input type="range" id="inpIters" min="3" max="11" step="1" value="8" class="w-full h-2 bg-emerald-200 rounded-lg appearance-none">
@@ -116,18 +116,26 @@
                         <input type="color" id="inpSpiralColor" value="#2563eb" class="w-full h-6 rounded cursor-pointer border-none p-0">
                     </div>
                     <div class="bg-white p-2 rounded-lg border border-purple-100 flex flex-col gap-1">
-                        <label class="text-[10px] font-bold text-purple-600 uppercase">Fons</label>
-                        <select id="inpBgType" class="w-full text-xs border-none bg-purple-50 rounded p-1 text-purple-800 outline-none font-medium">
-                            <option value="transparent">Transparent</option>
-                            <option value="white" selected>Blanc</option>
-                        </select>
-                    </div>
-                    <div class="bg-white p-2 rounded-lg border border-purple-100 flex flex-col gap-1">
-                        <label class="text-[10px] font-bold text-purple-600 uppercase">Estil línies</label>
+                        <label class="text-[10px] font-bold text-purple-600 uppercase">Estil graella</label>
                         <select id="inpLineStyle" class="w-full text-xs border-none bg-purple-50 rounded p-1 text-purple-800 outline-none font-medium">
                             <option value="solid">Sòlida</option>
                             <option value="dashed">Discontínua</option>
                             <option value="dotted">Puntejada</option>
+                        </select>
+                    </div>
+                    <div class="bg-white p-2 rounded-lg border border-purple-100 flex flex-col gap-1">
+                        <label class="text-[10px] font-bold text-purple-600 uppercase">Estil espiral</label>
+                        <select id="inpSpiralLineStyle" class="w-full text-xs border-none bg-purple-50 rounded p-1 text-purple-800 outline-none font-medium">
+                            <option value="solid">Sòlida</option>
+                            <option value="dashed">Discontínua</option>
+                            <option value="dotted">Puntejada</option>
+                        </select>
+                    </div>
+                    <div class="bg-white p-2 rounded-lg border border-purple-100 flex flex-col gap-1 col-span-2">
+                        <label class="text-[10px] font-bold text-purple-600 uppercase">Fons</label>
+                        <select id="inpBgType" class="w-full text-xs border-none bg-purple-50 rounded p-1 text-purple-800 outline-none font-medium">
+                            <option value="transparent">Transparent</option>
+                            <option value="white" selected>Blanc</option>
                         </select>
                     </div>
                 </div>
@@ -157,15 +165,15 @@
                 <div class="space-y-2">
                     <button id="btnPdfGrid" class="w-full py-2 bg-white hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-lg text-xs font-bold transition shadow-sm flex items-center justify-center gap-2">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                        Sols graella (PDF)
+                        Sols graella
                     </button>
                     <button id="btnPdfSpiral" class="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold transition shadow-sm flex items-center justify-center gap-2">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                        Graella + espiral (PDF)
+                        Amb espiral
                     </button>
                     <button id="btnSvg" class="w-full py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-bold transition shadow-sm flex items-center justify-center gap-2 mt-2">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
-                        Vectorial (SVG)
+                        vectorial
                     </button>
                 </div>
             </div>
@@ -250,6 +258,7 @@
             spiralColor: '#2563eb',
             bgType: 'white',
             lineStyle: 'solid',
+            spiralLineStyle: 'solid',
             thickness: 0.05,
             speed: 0.02,
             showNums: false,
@@ -298,11 +307,11 @@
             document.getElementById('infoPhi').innerHTML = `&asymp; ${phi.toFixed(4)}`;
         }
 
-        function setLineStyle(c, thick) {
+        function setLineStyle(c, thick, style = state.lineStyle) {
             c.lineJoin = 'round';
             c.lineCap = 'round';
-            if (state.lineStyle === 'dashed') c.setLineDash([thick * 4, thick * 4]);
-            else if (state.lineStyle === 'dotted') c.setLineDash([thick, thick * 3]);
+            if (style === 'dashed') c.setLineDash([thick * 4, thick * 4]);
+            else if (style === 'dotted') c.setLineDash([thick, thick * 3]);
             else c.setLineDash([]);
         }
 
@@ -355,45 +364,48 @@
             const fullArcs = Math.floor(prog);
             const partialArc = prog - fullArcs;
 
-            ctx.setLineDash([]); // Espiral sempre contínua i més gruixuda
-            ctx.lineWidth = finalThick * 1.5;
+            const spiralThick = finalThick * 1.5;
+            ctx.lineWidth = spiralThick;
             ctx.strokeStyle = state.spiralColor;
+            setLineStyle(ctx, spiralThick, state.spiralLineStyle);
 
-            for (let i = 0; i < fullArcs; i++) {
-                if(i >= state.layout.squares.length) continue;
-                const sq = state.layout.squares[i];
+            // Dibuixem tots els arcs en un sol traçat perquè el patró discontinu/puntejat sigui continu
+            if (prog > 0) {
                 ctx.beginPath();
-                ctx.arc(sq.cx + pad, sq.cy + pad, sq.s, sq.startA, sq.endA, true);
+                for (let i = 0; i < fullArcs; i++) {
+                    if (i >= state.layout.squares.length) continue;
+                    const sq = state.layout.squares[i];
+                    ctx.arc(sq.cx + pad, sq.cy + pad, sq.s, sq.startA, sq.endA, true);
+                }
+
+                if (fullArcs < state.layout.squares.length && partialArc > 0) {
+                    const sq = state.layout.squares[fullArcs];
+                    const currentEndA = sq.startA + (-Math.PI/2) * partialArc;
+                    ctx.arc(sq.cx + pad, sq.cy + pad, sq.s, sq.startA, currentEndA, true);
+                }
                 ctx.stroke();
             }
 
-            if (fullArcs < state.layout.squares.length && partialArc > 0) {
+            // Efecte Compàs
+            if (fullArcs < state.layout.squares.length && partialArc > 0 && state.isPlaying) {
                 const sq = state.layout.squares[fullArcs];
                 const currentEndA = sq.startA + (-Math.PI/2) * partialArc;
-
+                const tipX = sq.cx + pad + sq.s * Math.cos(currentEndA);
+                const tipY = sq.cy + pad + sq.s * Math.sin(currentEndA);
+                
+                ctx.lineWidth = finalThick * 0.5;
+                ctx.strokeStyle = '#ef4444'; // Vermell compàs
+                ctx.setLineDash([0.1, 0.1]); 
                 ctx.beginPath();
-                ctx.arc(sq.cx + pad, sq.cy + pad, sq.s, sq.startA, currentEndA, true);
+                ctx.moveTo(sq.cx + pad, sq.cy + pad);
+                ctx.lineTo(tipX, tipY);
                 ctx.stroke();
-
-                // Efecte Compàs
-                if (state.isPlaying) {
-                    const tipX = sq.cx + pad + sq.s * Math.cos(currentEndA);
-                    const tipY = sq.cy + pad + sq.s * Math.sin(currentEndA);
-                    
-                    ctx.lineWidth = finalThick * 0.5;
-                    ctx.strokeStyle = '#ef4444'; // Vermell compàs
-                    ctx.setLineDash([0.1, 0.1]); 
-                    ctx.beginPath();
-                    ctx.moveTo(sq.cx + pad, sq.cy + pad);
-                    ctx.lineTo(tipX, tipY);
-                    ctx.stroke();
-                    ctx.setLineDash([]);
-                    
-                    ctx.fillStyle = '#0f172a';
-                    ctx.beginPath(); ctx.arc(sq.cx + pad, sq.cy + pad, finalThick*2, 0, Math.PI * 2); ctx.fill();
-                    ctx.fillStyle = '#ef4444';
-                    ctx.beginPath(); ctx.arc(tipX, tipY, finalThick*1.5, 0, Math.PI * 2); ctx.fill();
-                }
+                ctx.setLineDash([]);
+                
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath(); ctx.arc(sq.cx + pad, sq.cy + pad, finalThick*2, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#ef4444';
+                ctx.beginPath(); ctx.arc(tipX, tipY, finalThick*1.5, 0, Math.PI * 2); ctx.fill();
             }
         }
 
@@ -436,31 +448,44 @@
             
             state.layout.squares.forEach(sq => {
                 svg += `<rect x="${sq.x + pad}" y="${sq.y + pad}" width="${sq.s}" height="${sq.s}" />`;
-                if(state.showNums) {
-                    let fSize = Math.max(sq.s * 0.4, 0.05);
-                    // text requereix ser fora de l'estil fill="none"
-                    svg += `<text x="${sq.x + pad + sq.s/2}" y="${sq.y + pad + sq.s/2}" fill="${state.gridColor}" font-family="Inter, sans-serif" font-size="${fSize}" font-weight="600" text-anchor="middle" dominant-baseline="central" stroke="none">${sq.s}</text>`;
-                }
             });
             svg += `</g>`;
 
-            // Espiral (Path amb arcs)
-            svg += `<g stroke="${state.spiralColor}" stroke-width="${finalThick*1.5}" fill="none" stroke-linecap="round">`;
+            // Nombres de Fibonacci (si estan activats)
+            if (state.showNums) {
+                svg += `<g fill="${state.gridColor}" font-family="Inter, sans-serif" font-weight="600" text-anchor="middle" dominant-baseline="central">`;
+                state.layout.squares.forEach(sq => {
+                    const fSize = sq.s * 0.4;
+                    svg += `<text x="${sq.x + pad + sq.s / 2}" y="${sq.y + pad + sq.s / 2}" font-size="${fSize}">${sq.s}</text>`;
+                });
+                svg += `</g>`;
+            }
+
+            // Espiral (Path continu amb arcs)
+            const spiralThick = finalThick * 1.5;
+            let spiralStrokeDash = '';
+            if (state.spiralLineStyle === 'dashed') spiralStrokeDash = `stroke-dasharray="${spiralThick*4} ${spiralThick*4}"`;
+            else if (state.spiralLineStyle === 'dotted') spiralStrokeDash = `stroke-dasharray="${spiralThick} ${spiralThick*3}"`;
+
+            svg += `<g stroke="${state.spiralColor}" stroke-width="${spiralThick}" fill="none" ${spiralStrokeDash} stroke-linecap="round" stroke-linejoin="round">`;
             
+            let spiralPathD = '';
             state.layout.squares.forEach((sq, i) => {
                 if (i >= state.animProgress) return; 
-                // Si l'animació està tallada, aquí exportem sencer l'arc per simplicitat de vector si ha passat d'ell.
                 if (i < Math.floor(state.animProgress)) {
-                    // Start & End
                     let sx = sq.cx + pad + sq.s * Math.cos(sq.startA);
                     let sy = sq.cy + pad + sq.s * Math.sin(sq.startA);
                     let ex = sq.cx + pad + sq.s * Math.cos(sq.endA);
                     let ey = sq.cy + pad + sq.s * Math.sin(sq.endA);
-                    // SVG Arc command: A rx ry x-axis-rotation large-arc-flag sweep-flag x y
-                    // Donat que sweep-flag 0 = counter-clockwise en SVG (on Y va cap a baix).
-                    svg += `<path d="M ${sx} ${sy} A ${sq.s} ${sq.s} 0 0 0 ${ex} ${ey}" />`;
+                    if (spiralPathD === '') {
+                        spiralPathD += `M ${sx} ${sy} `;
+                    }
+                    spiralPathD += `A ${sq.s} ${sq.s} 0 0 0 ${ex} ${ey} `;
                 }
             });
+            if (spiralPathD !== '') {
+                svg += `<path d="${spiralPathD.trim()}" />`;
+            }
             svg += `</g></svg>`;
 
             const blob = new Blob([svg], {type: "image/svg+xml;charset=utf-8"});
@@ -503,8 +528,8 @@
             const x = (pdfW - drawW) / 2;
             const y = (pdfH - drawH) / 2; 
             
-            const imgData = canvas.toDataURL('image/jpeg', 1.0);
-            doc.addImage(imgData, 'JPEG', x, y, drawW, drawH);
+            const imgData = canvas.toDataURL('image/png');
+            doc.addImage(imgData, 'PNG', x, y, drawW, drawH);
             doc.save(`Fibonacci_${full?'Complet':'Graella'}_${format.toUpperCase()}.pdf`);
 
             render(prevProg); // Restaurar estat
@@ -537,6 +562,9 @@
             });
             document.getElementById('inpLineStyle').addEventListener('change', e => {
                 state.lineStyle = e.target.value; render();
+            });
+            document.getElementById('inpSpiralLineStyle').addEventListener('change', e => {
+                state.spiralLineStyle = e.target.value; render();
             });
             document.getElementById('inpThickness').addEventListener('input', e => {
                 state.thickness = parseFloat(e.target.value); render();
