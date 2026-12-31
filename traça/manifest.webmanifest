@@ -1,0 +1,1 @@
+{ "name": "Traça", "short_name": "Traça", "description": "Planifica, surt i recorda les teves rutes.", "lang": "ca", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#ffffff", "theme_color": "#123d36", "icons": [{ "src": "icona.svg", "sizes": "any", "type": "image/svg+xml" }] }

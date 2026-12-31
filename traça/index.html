@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Traça · planifica, surt i recorda</title>
+<meta name="description" content="Planifica rutes a peu i en bici, mira quin temps i quina llum hi haurà a cada punt, segueix-les amb el GPS i guarda-les totes. Gratuït i en català.">
+<meta name="theme-color" content="#123d36">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="icona.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<link rel="stylesheet" href="estil.css?v=5">
+</head>
+<body>
+<nav id="carril" aria-label="Seccions"></nav>
+<aside id="plafo"><button id="nansa" aria-label="Amplia o redueix el plafó"><i></i></button><div id="vista" tabindex="-1"></div></aside>
+<main id="escena">
+    <div id="mapa" aria-label="Mapa"></div>
+    <form id="ordre" role="search" autocomplete="off">
+        <span class="lupa"></span>
+        <input id="diu" type="text" aria-label="Cerca un lloc o demana una acció" placeholder="Cerca un lloc o demana el que vulguis" enterkeyhint="go" autocapitalize="off" spellcheck="false">
+        <kbd>/</kbd>
+        <div id="suggeriments" role="listbox" hidden></div>
+    </form>
+    <nav id="controls" aria-label="Controls del mapa"></nav>
+    <div id="edicio" role="toolbar" aria-label="Edició del camí" hidden></div>
+    <section id="cinta" aria-label="Perfil i horari"><div id="llenc"><canvas id="cel"></canvas><canvas id="damunt"></canvas><div id="accions"></div><button id="lent"></button></div></section>
+    <div id="avisos" role="status" aria-live="polite"></div>
+</main>
+<div id="menu" hidden></div>
+<dialog id="full"></dialog>
+<article id="quadern"></article>
+<div id="deixa" hidden>Deixa els fitxers aquí</div>
+<input id="fitxer" type="file" accept=".gpx,.fit,.tcx,.kml,.kmz,.geojson,.json" multiple hidden>
+<input id="fotos" type="file" accept="image/jpeg" multiple hidden>
+<script src="vendor/maplibre-gl.js"></script>
+<script src="js/icones.js?v=5"></script>
+<script src="js/geo.js?v=5"></script>
+<script src="js/serveis.js?v=5"></script>
+<script src="js/estat.js?v=5"></script>
+<script src="js/formats.js?v=5"></script>
+<script src="js/lents.js?v=5"></script>
+<script src="js/meteo.js?v=5"></script>
+<script src="js/mapa.js?v=5"></script>
+<script src="js/cinta.js?v=5"></script>
+<script src="js/ordres.js?v=5"></script>
+<script src="js/app.js?v=5"></script>
+<script src="js/mes.js?v=5"></script>
+<script src="js/eines.js?v=5"></script>
+<script src="js/grava.js?v=5"></script>
+<script src="js/vistes.js?v=5"></script>
+</body>
+</html>
