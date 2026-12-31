@@ -5,14 +5,14 @@ let cel, damunt, llenc, W = 0, H = 0, clips = [], min = 0, max = 1, passa = null
 const DALT = 74, BAIX = 24;
 
 const CEL = [[-90, 16, 18, 48], [-14, 22, 25, 66], [-7, 56, 58, 122], [-3, 150, 96, 140], [0, 240, 140, 98], [4, 255, 196, 122], [10, 190, 220, 238], [25, 140, 199, 240], [90, 112, 184, 238]];
-const to = (a) => { let i = 1; while (i < CEL.length - 1 && a > CEL[i][0]) i++; const p = CEL[i - 1], q = CEL[i], u = Math.max(0, Math.min(1, (a - p[0]) / (q[0] - p[0]))); return [1, 2, 3].map((k) => Math.round(p[k] + (q[k] - p[k]) * u)); };
+const to = C.color = (a) => { let i = 1; while (i < CEL.length - 1 && a > CEL[i][0]) i++; const p = CEL[i - 1], q = CEL[i], u = Math.max(0, Math.min(1, (a - p[0]) / (q[0] - p[0]))); return [1, 2, 3].map((k) => Math.round(p[k] + (q[k] - p[k]) * u)); };
 
 C.inicia = () => {
     [cel, damunt, llenc] = ['cel', 'damunt', 'llenc'].map((i) => document.getElementById(i));
     new ResizeObserver(() => C.pinta()).observe(llenc);
     let ini = null;
     const x = (e) => e.clientX - llenc.getBoundingClientRect().left;
-    llenc.addEventListener('pointerdown', (e) => { if (e.target.closest('#accions') || e.button) return; const k = clipA(x(e)); if (!k) return; if (k.e.id !== S.activa) { S.activa = k.e.id; T.avisa(); } ini = { x: x(e), i: idx(x(e)) }; rang = null; fix = null; acc(); llenc.setPointerCapture(e.pointerId); });
+    llenc.addEventListener('pointerdown', (e) => { if (T.visor || e.target.closest('#accions, #lent') || e.button) return; const k = clipA(x(e)); if (!k) return; if (k.e.id !== S.activa) { S.activa = k.e.id; T.avisa(); } ini = { x: x(e), i: idx(x(e)) }; rang = null; fix = null; acc(); llenc.setPointerCapture(e.pointerId); });
     llenc.addEventListener('pointermove', (e) => {
         const px = x(e);
         if (ini && Math.abs(px - ini.x) > 5) { const j = idx(px); rang = [Math.min(ini.i, j), Math.max(ini.i, j)]; if (rang[0] === rang[1]) rang = null; T.mapa.tria(rang); }
@@ -109,9 +109,9 @@ function dibuixaClip(g, k) {
     if (!act) { g.fillStyle = 'rgba(255,255,255,.34)'; g.fillRect(x, 0, w, H - BAIX); }
 
     /* Escala de quilòmetres i hores de pas. */
-    g.fillStyle = '#3b3f3a'; g.fillRect(x, base, w, BAIX);
+    g.fillStyle = '#16241f'; g.fillRect(x, base, w, BAIX);
     g.fillStyle = T.colors[e.color]; g.fillRect(x, base, w, 3);
-    g.font = '600 13px Barlow'; g.fillStyle = '#fff'; g.textBaseline = 'middle';
+    g.font = '600 13px Hanken'; g.fillStyle = '#fff'; g.textBaseline = 'middle';
     const km = D / 1000, u = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500].find((q) => (q / km) * w > 92) || 1000;
     let lliure = x + 6;
     const posa = (t, px, al = 'center') => { const m = g.measureText(t).width; let a = al === 'left' ? px : al === 'right' ? px - m : px - m / 2; if (a < lliure || a + m > x + w - 4) return; g.textAlign = 'left'; g.fillText(t, a, base + BAIX / 2 + 2); lliure = a + m + 14; };
@@ -121,7 +121,7 @@ function dibuixaClip(g, k) {
     posa(fiT, x + w - 8, 'right');
 
     /* Cim, posta de sol, punts d'interès i serveis propers. */
-    const eti = (t, px, y, fons = 'rgba(32,36,31,.86)', tin = '#fff') => { g.font = '600 13px Barlow'; g.textAlign = 'left'; const m = g.measureText(t).width + 14, a = Math.max(x + 4, Math.min(x + w - m - 4, px - m / 2)); g.fillStyle = fons; g.fillRect(a, y, m, 21); g.fillStyle = tin; g.fillText(t, a + 7, y + 11.5); };
+    const eti = (t, px, y, fons = 'rgba(32,36,31,.86)', tin = '#fff') => { g.font = '600 13px Hanken'; g.textAlign = 'left'; const m = g.measureText(t).width + 14, a = Math.max(x + 4, Math.min(x + w - m - 4, px - m / 2)); g.fillStyle = fons; g.fillRect(a, y, m, 21); g.fillStyle = tin; g.fillText(t, a + 7, y + 11.5); };
     if (c.alt && w > 90) { const px = X(k, c.max), prop = e.wps.some((p) => Math.abs(X(k, G.proper(e.pts, p)) - px) < 40); eti(`${T.num(c.e[c.max])} m`, px, Y(c.e[c.max]) - (prop ? 43 : 27)); }
     for (let q = 1; q < sols.length; q++) {
         const [p0, a0] = sols[q - 1], [p1, a1] = sols[q], posta = a0 >= -0.833 && a1 < -0.833, alba = a0 < -0.833 && a1 >= -0.833;
@@ -132,7 +132,7 @@ function dibuixaClip(g, k) {
     const met = T.meteo.per(e);
     if (met && w > 160) { const u = Math.max(1, Math.ceil((met.d.length * 74) / w)); met.d.forEach((d, z) => { if (z % u) return; const m = T.meteo.a(e, d, t0 + c.t[G.cerca(c.d, d)] * 1000); if (m) eti(`${Math.round(m.t)}°${m.pp >= 30 ? ` · ${Math.round(m.pp)} %` : ''}`, x + (d / D) * w, base - 27, '#ffffffe8', m.pp >= 30 ? '#0f4fb0' : '#20241f'); }); }
     for (const p of e.wps) { const i = G.proper(e.pts, p), px = X(k, i), y = Y(c.e[i]); g.fillStyle = '#4b4032'; g.fillRect(px - 1.5, y - 17, 3, 17); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(px - 1.5, y - 18); g.lineTo(px + 15, y - 13); g.lineTo(px - 1.5, y - 8); g.fill(); }
-    if (act) for (const p of T.aprop || []) { const px = x + ((p.km * 1000) / D) * w; g.fillStyle = p.mena === 'aigua' ? '#1769e0' : p.mena === 'refugi' ? '#8d5a2b' : '#e8590c'; g.beginPath(); g.arc(px, base - 7, 4.5, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke(); }
+    if (act) for (const p of T.aprop || []) { const px = x + ((p.km * 1000) / D) * w; g.fillStyle = T.serveis.menes[p.mena].c; g.beginPath(); g.arc(px, base - 7, 4.5, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke(); }
     g.restore();
 }
 const ySol = (a) => DALT + 8 - Math.min(1, Math.max(0, a) / 60) * (DALT - 12);
@@ -160,7 +160,7 @@ function sobre() {
 const extra = ({ k: { e, c }, i }, ms) => { const l = T.lents.de(e), r = [], m = T.meteo.a(e, c.d[i], ms); if (l.val) { const v = l.val(e, c, i); if (v != null) r.push(`${T.num(v, l.u === 'km/h' ? 1 : 0)} ${l.u}`); } else if (l.taula && l !== T.lents.totes.pendent) r.push(l.taula[l.clau(e, c, i)][0]); if (m) r.push(`${Math.round(m.t)}° ${T.meteo.cel(m.codi)}`, `vent ${Math.round(m.v)} km/h`); return r; };
 C.imatge = () => cel.toDataURL('image/png');
 function nota(g, l, x, k) {
-    const t = l.join('   '); g.font = '600 14px Barlow'; g.textBaseline = 'middle'; g.textAlign = 'left';
+    const t = l.join('   '); g.font = '600 14px Hanken'; g.textBaseline = 'middle'; g.textAlign = 'left';
     const m = g.measureText(t).width + 18, a = Math.max(k.x + 3, Math.min(Math.min(W, k.x + k.w) - m - 3, x - m / 2)), b = Math.max(3, Math.min(W - m - 3, a));
     g.fillStyle = '#20241f'; g.fillRect(b, H - BAIX - 28, m, 25); g.fillStyle = '#fff'; g.fillText(t, b + 9, H - BAIX - 15);
 }

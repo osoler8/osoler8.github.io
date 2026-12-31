@@ -7,10 +7,10 @@ O.pla = pla;
 O.llista = () => {
     const A = T.app;
     return [
-        ['Dibuixa', 'clica el mapa per traçar', 'dibuixa tracar editar', () => A.fes('dibuixa')],
-        ['Obre un GPX', '', 'obre obrir importa carrega fitxer', () => A.fes('obre')],
+        ['Dibuixa o edita la ruta', 'clica el mapa per traçar', 'dibuixa tracar edita editar', () => A.fes('dibuixa')],
+        ['Obre fitxers', 'GPX, FIT, TCX, KML…', 'obre obrir importa carrega fitxer', () => A.fes('obre')],
         ['Etapa nova', '', 'etapa nova afegeix', () => A.fes('nova')],
-        ['Desa el GPX', 'totes les etapes', 'desa exporta baixa descarrega gpx guarda', () => A.exporta(S.et), 1],
+        ['Baixa la ruta', 'GPX, TCX, KML…', 'desa exporta baixa descarrega gpx guarda', () => A.exporta(S.et), 1],
         ['Copia un enllaç per compartir', '', 'comparteix enllac link envia copia', () => A.comparteix(), 1],
         ['Explica’m la ruta', 'un resum escrit', "explica'm relat resum descripcio", () => A.relat(), 1],
         ['Inverteix el sentit', '', 'inverteix gira reves sentit contrari', () => A.inverteix(), 1],
@@ -21,12 +21,19 @@ O.llista = () => {
         ['Fonts i aigua a prop', '', 'fonts aigua beure', () => A.aprop('aigua'), 1],
         ['Refugis i aixoplucs a prop', '', 'refugis aixopluc dormir cabana', () => A.aprop('refugi'), 1],
         ['Bars, forns i botigues a prop', '', 'menjar bar forn botiga restaurant dinar', () => A.aprop('menjar'), 1],
+        ['Aparcament a prop', '', 'aparcament a prop prop', () => A.aprop('parking'), 1],
+        ['Transport públic a prop', '', 'transport public a prop prop', () => A.aprop('bus'), 1],
+        ['Miradors i llocs a prop', '', 'miradors i llocs a prop prop', () => A.aprop('mirador'), 1],
+        ['Lavabos a prop', '', 'lavabos a prop prop', () => A.aprop('lavabo'), 1],
+        ['On dormir a prop', '', 'on dormir a prop prop', () => A.aprop('camping'), 1],
+        ['Farmàcies i CAP a prop', '', 'farmacies i cap a prop prop', () => A.aprop('salut'), 1],
+        ['Tallers de bici a prop', '', 'tallers de bici a prop prop', () => A.aprop('bici'), 1],
         ['Surt a les 8', 'canvia l’hora de sortida', 'surt sortida hora', () => A.surt('08:00'), 1],
         ['Alleugereix la ruta', 'menys punts, mateixa forma', 'alleugereix simplifica redueix punts', () => A.alleuja(), 1],
         ['Corregeix l’altitud', 'amb el model del terreny', 'altitud elevacio alcada corregeix desnivell', () => A.altitud(), 1],
         ['Quin temps farà?', 'previsió al llarg de la ruta', 'temps previsio pluja vent meteo', () => A.temps(), 1],
         ['Quan hi vaig?', 'el millor dia i hora', 'quan millor hora dia sortir', () => A.millorHora(), 1],
-        ['Inventa’m una volta', 'o escriu «volta de 12 km»', "inventa'm inventa volta circular proposa", () => A.volta()],
+        ['Fes una volta', 'o escriu «volta de 12 km»', "inventa'm inventa volta circular proposa", () => A.volta()],
         ['Compara alternatives', 'altres camins', 'compara alternatives altres camins opcions', () => A.alternatives(), 1],
         ['Analitza la ruta', 'ferm, pujades, zones', 'analisi analitza estadistiques ferm pujades', () => A.analisi(), 1],
         ['Guia’m', 'amb el GPS', "guia'm guia vaig navega segueix gps", () => A.guia()],
@@ -37,11 +44,21 @@ O.llista = () => {
         ['Posa el mapa al teu web', '', 'incrusta web iframe', () => A.incrusta(), 1],
         ['Baixa el mapa', 'per anar sense cobertura', 'baixa mapa offline connexio cobertura', () => A.offline(), 1],
         ['Capa pròpia', '', 'capa propia wms afegeix', () => A.capaPropia()],
+        ['Ruta nova', 'comença de zero', 'ruta nova comenca zero', () => { A.novaRuta(); T.vista('inici'); }],
+        ['D’un lloc a un altre', 'amb parades', 'lloc altre anar parades planifica', () => T.vista('anar')],
+        ['Les meves rutes', '', 'meves rutes biblioteca', () => T.vista('rutes')],
+        ['El meu diari', '', 'diari estadistiques objectiu', () => T.vista('diari')],
+        ['Ajustos', '', 'ajustos configuracio preferencies pes', () => T.vista('ajustos')],
+        ['Sobrevola la ruta', 'en 3D', 'sobrevola vol 3d video', () => A.sobrevola(), 1],
+        ['Què poso a la motxilla?', 'segons temps i durada', 'motxilla material equip', () => T.vista('ruta', { pest: 'sortida' }), 1],
+        ['Avisa algú del meu pla', '', 'avisa familia seguretat pla', () => A.avisaAlgu(), 1],
+        ['SOS: on soc?', 'coordenades i 112', 'sos emergencia 112 coordenades on soc ajuda', () => A.sos()],
+        ['Posa fotos al mapa', '', 'fotos imatges', () => document.getElementById('fotos').click(), 1],
+        ['Grava una sortida', '', 'grava enregistra', () => A.guia()],
         ['Relleu en 3D', '', '3d relleu tres dimensions', () => A.fes('tres')],
         ...Object.entries(T.serveis.mapes).map(([k, m]) => [`Mapa: ${m.nom}`, m.nota || '', `mapa ${m.nom} ${k === 'orto' ? 'satel·lit foto aeria satellit' : ''}`, () => T.mapa.base(k)]),
         ['Canvia el tema', 'clar o fosc', 'fosc clar tema nit', () => A.tema()],
         ['Desfés', 'Ctrl Z', 'desfes enrere', () => A.fes('desfes')],
-        ['Esborra-ho tot', '', 'esborra elimina buida neteja tot', () => A.buida(), 1],
         ['Ajuda', '', 'ajuda com funciona dreceres', () => A.ajuda()],
     ].filter((o) => !o[4] || S.et.some((e) => e.pts.length > 1));
 };
@@ -68,7 +85,7 @@ O.entén = (cru) => {
     let mode = S.mode, net = cru.trim();
     for (const [re, k] of modes) if (re.test(s)) { mode = k; break; }
     net = net.replace(/\s+(a peu|caminant|corrent|(amb|en) (bici\S*|btt|gravel)( de \S+)?|btt|gravel)\s*$/i, '');
-    if ((m = s.match(/(?:volta|circular|ruta|passeig|vuelta)\b.*?(\d+(?:[.,]\d+)?)\s*(?:km|quilometres|k)\b/))) { const k = parseFloat(m[1].replace(',', '.')); if (k >= 1 && k <= 200) return { text: `Inventa una volta de ${m[1]} km`, nota: T.geo.activitats[mode].nom.toLowerCase(), fes: () => A.volta(null, k, mode === 'recta' ? 'peu' : mode) }; }
+    if ((m = s.match(/(?:volta|circular|ruta|passeig|vuelta)\b.*?(\d+(?:[.,]\d+)?)\s*(?:km|quilometres|k)\b/))) { const k = parseFloat(m[1].replace(',', '.')); if (k >= 1 && k <= 200) return { text: `Fes una volta de ${m[1]} km`, nota: T.geo.activitats[mode].nom.toLowerCase(), fes: () => A.volta(null, k, mode === 'recta' ? 'peu' : mode) }; }
     if ((m = net.match(/^(?:vull anar |ves |v[ée]s |anem |vaig )?(?:de |des de |d['’]|del )(.+?) (?:fins a |fins al |cap a |a |al |a l['’])(.+)$/i)))
         return { text: `De ${m[1]} a ${m[2]}`, nota: T.geo.activitats[mode].nom.toLowerCase(), fes: () => A.deA(m[1], m[2], mode) };
     if (/^(a peu|corrent|btt|gravel|bici|bicicleta|en bici|amb bici|carretera|linia recta)$/.test(s)) { const k = s === 'linia recta' ? 'recta' : mode; return { text: `Vaig ${T.geo.activitats[k].nom.toLowerCase()}`, fes: () => A.mode(k) }; }
@@ -79,7 +96,7 @@ O.lloc = (cru) => cru.trim().replace(/^(ves|v[ée]s|anem|porta['’]?m|cerca|bus
 O.inicia = () => {
     const f = document.getElementById('ordre'), i = document.getElementById('diu'), l = document.getElementById('suggeriments');
     let ops = [], k = 0;
-    const frases = ['Digues on vols anar', 'de Monistrol a Sant Jeroni a peu', 'divideix en 3 etapes', 'surt a les 7 i mitja', 'fonts a prop'];
+    const frases = ['Cerca un lloc o demana el que vulguis', 'volta de 12 km a peu', 'de Monistrol a Sant Jeroni a peu', 'divideix en 3 etapes', 'surt a les 7 i mitja', 'fonts a prop'];
     let n = 0;
     setInterval(() => { if (document.activeElement !== i && innerWidth > 800) i.placeholder = frases[(n = (n + 1) % frases.length)]; }, 5000);
     const tanca = () => { l.hidden = true; };

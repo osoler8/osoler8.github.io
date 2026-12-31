@@ -76,19 +76,32 @@ V.ruta = async (via, mode, alt = 0) => {
     }
     return demana(llista(via), A.perfil, alt);
 };
-/* Volta que surt i torna al mateix punt, d'uns `km` quilòmetres cap a un rumb. */
-V.volta = async (p, km, rumb, mode) => {
-    const perfil = G.activitats[mode].perfil || 'hiking-mountain';
-    let r = (km * 1000) / 5.8, millor = null;
+/* Voltes. Es fa passar el camí per tres punts d'un cercle, s'eliminen els culs-de-sac i es va
+   ajustant el radi fins que la llargada s'acosta a la demanada. */
+const igual = (a, b) => a && Math.abs(a.x - b.x) < 2e-6 && Math.abs(a.y - b.y) < 2e-6;
+const poda = (p) => { const r = []; for (const q of p) { if (igual(r.at(-1), q)) continue; if (igual(r.at(-2), q)) { r.pop(); continue; } r.push(q); } return r; };
+const llarg = (p) => { let d = 0; for (let i = 1; i < p.length; i++) d += G.dist(p[i - 1], p[i]); return d / 1000; };
+const repetit = (p) => { const v = new Set(), k = (q) => q.x.toFixed(5) + q.y.toFixed(5); let d = 0, t = 0; for (let i = 1; i < p.length; i++) { const a = k(p[i - 1]), b = k(p[i]), c = a < b ? a + b : b + a, l = G.dist(p[i - 1], p[i]); t += l; if (v.has(c)) d += l; v.add(c); } return t ? d / t : 1; };
+V.volta = async (o, mida, rumb, mode, mesura = llarg) => {
+    const perfil = G.activitats[mode].perfil || 'hiking-mountain', c = Math.cos((o.y * Math.PI) / 180);
+    let R = (V.kmDe(mida, mode, mesura) * 1000) / 8.4, mi = null, err;
     for (let k = 0; k < 4; k++) {
-        const pts = await demana(`${llista([p])}&engineMode=4&roundTripDistance=${Math.round(r)}&direction=${Math.round(rumb)}`, perfil);
-        let d = 0; for (let i = 1; i < pts.length; i++) d += G.dist(pts[i - 1], pts[i]) / 1000;
-        if (!millor || Math.abs(d - km) < Math.abs(millor.d - km)) millor = { d, pts };
-        if (!d || Math.abs(d - km) / km < 0.12) break;
-        r = Math.max(80, r * Math.max(0.35, Math.min(2.5, km / d)));
+        const P = (a, r) => ({ x: o.x + (Math.sin((a * Math.PI) / 180) * r) / 111195 / c, y: o.y + (Math.cos((a * Math.PI) / 180) * r) / 111195 });
+        let pts;
+        try { pts = poda(await demana(llista([o, P(rumb - 45, R * 1.41), P(rumb, R * 2), P(rumb + 45, R * 1.41), o]), perfil)); }
+        catch (e) { if (/connectar|prop/.test(e.message) && k > 1) throw e; err = e; rumb += 37; continue; }
+        if (pts.length < 8) { rumb += 37; continue; }
+        const m = mesura(pts), q = repetit(pts), s = (Math.abs(m - mida) / mida) * 1.5 + q;
+        if (!mi || s < mi.s) mi = { pts, rep: q, s, rumb };
+        if (Math.abs(m - mida) / mida < 0.1 && q < 0.15) break;
+        if (q > 0.3) rumb += 25;
+        R *= Math.max(0.4, Math.min(2.2, mida / m));
     }
-    return millor.pts;
+    if (!mi) throw err || new Error('No s’ha trobat cap volta des d’aquest punt.');
+    return mi;
 };
+V.kmDe = (mida, mode, mesura) => (mesura === llarg ? mida : (mida / 3600) * G.activitats[mode].pla * 0.75);
+V.llarg = llarg;
 
 /* Omple l'altitud de cada punt a partir del model del terreny. */
 const Z = 12, tes = new Map();
@@ -123,17 +136,25 @@ V.lloc = async (text, centre) => {
 };
 
 V.menes = {
-    aigua: { nom: 'Fonts i aigua', un: 'Font', q: ['[amenity=drinking_water]', '[natural=spring][drinking_water!=no]'], radi: 250 },
-    refugi: { nom: 'Refugis i aixoplucs', un: 'Refugi', q: ['[tourism~"^(alpine_hut|wilderness_hut)$"]', '[amenity=shelter][shelter_type!=public_transport]'], radi: 600 },
-    menjar: { nom: 'Bars, forns i botigues', un: 'Lloc per menjar', q: ['[amenity~"^(restaurant|cafe|bar)$"]', '[shop~"^(bakery|supermarket|convenience)$"]'], radi: 350 },
+    aigua: { nom: 'Aigua', un: 'Font', ic: 'gota', c: '#1769e0', q: ['[amenity=drinking_water]', '[natural=spring][drinking_water!=no]'], radi: 250 },
+    refugi: { nom: 'Refugis', un: 'Refugi o aixopluc', ic: 'casa', c: '#8d5a2b', q: ['[tourism~"^(alpine_hut|wilderness_hut)$"]', '[amenity=shelter][shelter_type!=public_transport]'], radi: 600 },
+    menjar: { nom: 'Menjar', un: 'Bar, forn o botiga', ic: 'menjar', c: '#e8590c', q: ['[amenity~"^(restaurant|cafe|bar)$"]', '[shop~"^(bakery|supermarket|convenience)$"]'], radi: 350 },
+    parking: { nom: 'Aparcament', un: 'Aparcament', ic: 'parking', c: '#3b5bdb', q: ['[amenity=parking][access!~"^(private|no|customers)$"]'], radi: 400, extrem: 1 },
+    bus: { nom: 'Transport', un: 'Parada o estació', ic: 'bus', c: '#0f766e', q: ['[highway=bus_stop]', '[railway~"^(station|halt)$"]'], radi: 500 },
+    mirador: { nom: 'Miradors', un: 'Mirador, cim o monument', ic: 'mirador', c: '#7048c8', q: ['[tourism=viewpoint]', '[natural=peak]', '[historic~"^(castle|ruins|monument|church|chapel|archaeological_site)$"]'], radi: 400 },
+    lavabo: { nom: 'Lavabos', un: 'Lavabo', ic: 'lavabo', c: '#475569', q: ['[amenity=toilets]'], radi: 350 },
+    camping: { nom: 'Dormir', un: 'Allotjament', ic: 'camping', c: '#15803d', q: ['[tourism~"^(camp_site|hostel|guest_house|hotel)$"]'], radi: 900 },
+    salut: { nom: 'Salut', un: 'Farmàcia, CAP o desfibril·lador', ic: 'creu', c: '#dc2626', q: ['[amenity~"^(pharmacy|hospital|clinic|doctors)$"]', '[emergency=defibrillator]'], radi: 1500 },
+    bici: { nom: 'Taller', un: 'Taller o punt d’inflat', ic: 'bici', c: '#b45309', q: ['[shop=bicycle]', '[amenity=bicycle_repair_station]', '[amenity=compressed_air]'], radi: 1500 },
 };
+V.tempsLloc = async (p) => { const r = await fetch(`${V.temps}?latitude=${p.y.toFixed(3)}&longitude=${p.x.toFixed(3)}&hourly=temperature_2m,precipitation_probability,wind_gusts_10m,weather_code&timeformat=unixtime&timezone=UTC&forecast_days=3`); if (!r.ok) throw new Error('temps'); return (await r.json()).hourly; };
 V.aprop = async (pts, mena) => {
     let tol = 30, k = G.simplifica(pts, tol);
     while (k.length > 70) k = G.simplifica(pts, (tol *= 1.7));
     const m = V.menes[mena], l = k.map((i) => pts[i].y.toFixed(5) + ',' + pts[i].x.toFixed(5)).join(',');
     let r;
     try {
-        r = await fetch(V.punts, { method: 'POST', body: new URLSearchParams({ data: `[out:json][timeout:25];(${m.q.map((q) => `nwr${q}(around:${m.radi},${l});`).join('')});out center 150;` }) });
+        r = await fetch(V.punts, { method: 'POST', body: new URLSearchParams({ data: `[out:json][timeout:25];(${m.q.map((q) => `nwr${q}(around:${m.radi},${l});`).join('')});out center 200;` }) });
         if (!r.ok) throw 0;
     } catch { throw new Error('El servei de punts d’interès no respon. Torneu-ho a provar d’aquí a una estona.'); }
     return (await r.json()).elements.map((o) => ({ x: o.lon ?? o.center?.lon, y: o.lat ?? o.center?.lat, nom: o.tags?.['name:ca'] || o.tags?.name || m.un, mena })).filter((p) => p.x != null);

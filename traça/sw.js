@@ -1,6 +1,6 @@
 /* Traça · mode sense connexió: desa l'aplicació i els mapes que ja s'han vist. */
-const V = 'traca-2', M = 'traca-mapes', MAX = 6000;
-const APP = ['./', 'index.html', 'estil.css', 'icona.svg', 'manifest.webmanifest', 'vendor/maplibre-gl.js', 'vendor/maplibre-gl.css', ...['geo', 'serveis', 'estat', 'exemple', 'formats', 'lents', 'meteo', 'mapa', 'cinta', 'ordres', 'app', 'mes'].map((f) => `js/${f}.js`), ...['barlow-latin-400', 'barlow-latin-500', 'barlow-latin-600', 'barlow-semi-condensed-latin-600', 'barlow-semi-condensed-latin-700'].map((f) => `fonts/${f}-normal.woff2`)];
+const V = 'traca-3', M = 'traca-mapes', MAX = 6000;
+const APP = ['./', 'index.html', 'estil.css', 'icona.svg', 'manifest.webmanifest', 'vendor/maplibre-gl.js', 'vendor/maplibre-gl.css', ...['geo', 'serveis', 'estat', 'icones', 'formats', 'lents', 'meteo', 'mapa', 'cinta', 'ordres', 'app', 'mes', 'eines', 'vistes'].map((f) => `js/${f}.js`), 'fonts/hanken.woff2'];
 const MAPES = /(^|\.)(openfreemap\.org|icgc\.cat|mapterhorn\.com|ign\.es)$/;
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(APP.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n.startsWith('traca-') && n !== V && n !== M).map((n) => caches.delete(n)))).then(() => self.clients.claim())); });

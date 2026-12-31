@@ -35,18 +35,7 @@ A.millorHora = () => pensa(async () => {
 });
 
 /* ---- Voltes i alternatives ---- */
-A.volta = (p, km, mode) => {
-    const e = T.etapa(), o = p || (e?.pts[0] ? { x: e.pts[0].x, y: e.pts[0].y } : T.mapa.centre());
-    const fes = (k, m, rumb) => pensa(async () => {
-        const pts = await V.volta(o, k, rumb ?? Math.random() * 360, m), n = T.mapa.marca(pts);
-        T.fita(); S.mode = m; S.et = S.et.filter(plena); const q = T.nova({ nom: `Volta de ${T.num(T.geo.calcula({ pts: n, mode: m }, 1).km)} km`, mode: m, pts: n }); T.mapa.dibuixa(false); T.avisa(); T.mapa.enquadra([q]);
-        A.diu('Aquí tens una proposta.', ['Una altra', () => { T.desfes(); fes(k, m); }]);
-    });
-    if (km) return fes(km, mode || S.mode);
-    const q = camp({ type: 'number', min: 1, max: 200, value: 12, 'aria-label': 'Quilòmetres' }), m = h('select', { class: 'camp', 'aria-label': 'Com hi vas' }, ...Object.entries(G.activitats).filter(([, a]) => a.perfil).map(([k, a]) => h('option', { value: k, selected: k === S.mode }, a.nom))), r = h('select', { class: 'camp', 'aria-label': 'Cap a on' }, ...[['', 'Cap a on sigui'], [0, 'Nord'], [45, 'Nord-est'], [90, 'Est'], [135, 'Sud-est'], [180, 'Sud'], [225, 'Sud-oest'], [270, 'Oest'], [315, 'Nord-oest']].map(([v, t]) => h('option', { value: v }, t)));
-    full(h('h2', {}, 'Inventa’m una volta'), h('p', {}, p ? 'Sortirà i tornarà al punt que has triat.' : e?.pts.length ? 'Sortirà i tornarà a l’inici de l’etapa activa.' : 'Sortirà i tornarà al centre del mapa.'), h('div', { class: 'camps' }, h('label', {}, 'Quilòmetres', q), h('label', {}, 'Com hi vas', m), h('label', {}, 'Direcció', r)),
-        h('div', { class: 'fila' }, h('button', { class: 'bt fort', onclick: () => { const k = +q.value; if (!(k >= 1 && k <= 200)) return q.focus(); $('#full').close(); fes(k, m.value, r.value === '' ? null : +r.value); } }, 'Proposa-me-la'), tanca('Cancel·la')));
-};
+A.volta = (p, km, mode) => T.vista('volta', { p, km, mode, ja: !!km });
 A.alternatives = () => pensa(async () => {
     const e = activa(); if (!e) return;
     const mode = G.activitats[e.mode].perfil ? e.mode : 'peu', a = e.pts[0], b = e.pts.at(-1);
@@ -64,11 +53,10 @@ A.alternatives = () => pensa(async () => {
 
 /* ---- Anàlisi ---- */
 const barra = (t, l, f) => l.length ? [h('h3', {}, t), h('div', { class: 'barra' }, ...l.map((x) => h('i', { style: `width:${x.pc}%;background:${x.color}`, title: x.nom }))), h('ul', { class: 'llegenda' }, ...l.map((x) => h('li', {}, h('i', { style: `background:${x.color}` }), x.nom, h('b', {}, f ? f(x) : `${T.num(x.m / 1000, 1)} km · ${T.num(x.pc)} %`))))] : [];
-A.analisi = () => {
-    const e = activa(); if (!e) return;
+A.nodesAnalisi = (e) => {
     const c = T.calc(e), L = T.lents.totes, r = [], f = [];
     for (const k of ['pendent', 'ferm', 'via', 'dificultat']) if (L[k].hi(e, c)) r.push(...barra(L[k].nom, T.lents.reparteix(L[k], e)));
-    if (!L.ferm.hi(e, c)) r.push(h('p', { class: 'nota' }, 'El ferm i el tipus de via només se saben de les rutes calculades aquí. ', h('button', { class: 'enllac', onclick: () => { $('#full').close(); A.reconeix(); } }, 'Reconeix els camins d’aquesta ruta')));
+    if (!L.ferm.hi(e, c)) r.push(h('p', { class: 'nota' }, 'El ferm i el tipus de via només se saben de les rutes calculades aquí. ', h('button', { class: 'enllac', onclick: () => A.reconeix() }, 'Reconeix els camins d’aquesta ruta')));
     const pu = G.pujades(c);
     if (c.alt && pu.length) r.push(h('h3', {}, 'Pujades'), taula(['Del km', 'Al km', 'Desnivell', 'Pendent'], pu.slice(0, 8).map((p) => [T.num(p.a, 1), T.num(p.b, 1), `${T.num(p.g)} m`, `${T.num(p.pc, 1)} %`])));
     if (c.gravat) {
@@ -80,14 +68,15 @@ A.analisi = () => {
     if (c.gravat && L.pols.hi(e, c)) {
         const Z = [['Z1 · Molt suau', 0, 0.6, '#38a7c9'], ['Z2 · Suau', 0.6, 0.7, '#3f8f4f'], ['Z3 · Moderada', 0.7, 0.8, '#e0b62c'], ['Z4 · Forta', 0.8, 0.9, '#e8732a'], ['Z5 · Màxima', 0.9, 9, '#c8263a']], s = Z.map(() => 0); let tot = 0;
         for (let i = 1; i < e.pts.length; i++) { const p = e.pts[i].h, t = c.t[i] - c.t[i - 1]; if (p == null || t > 60) continue; s[Z.findIndex((z) => p / S.pols < z[2])] += t; tot += t; }
-        const mx = camp({ type: 'number', min: 120, max: 230, value: S.pols, style: 'width:90px' }); mx.onchange = () => { const q = +mx.value; if (q >= 120 && q <= 230) { S.pols = q; T.avisa('pols'); A.analisi(); } };
+        const mx = camp({ type: 'number', min: 120, max: 230, value: S.pols, style: 'width:90px' }); mx.onchange = () => { const q = +mx.value; if (q >= 120 && q <= 230) { S.pols = q; T.avisa(); } };
         r.push(...barra('Zones de pulsacions', Z.map((z, i) => ({ nom: z[0], color: z[3], pc: (s[i] / (tot || 1)) * 100, t: s[i] })).filter((x) => x.t), (x) => `${T.durada(x.t)} · ${T.num(x.pc)} %`), h('label', { class: 'nota' }, 'Les teves pulsacions màximes: ', mx));
     }
     const pas = c.km > 60 ? 10 : c.km > 25 ? 5 : 1, fl = [];
     for (let a = 0; a < c.km - 0.05; a += pas) { const i = G.cerca(c.d, a * 1000), j = G.cerca(c.d, Math.min(c.km, a + pas) * 1000), d = (c.d[j] - c.d[i]) / 1000, t = c.t[j] - c.t[i]; if (d > 0) fl.push([`${a}–${T.num(Math.min(c.km, a + pas), a + pas > c.km ? 1 : 0)}`, `+${T.num(c.up[j] - c.up[i])} m`, `−${T.num(c.dn[j] - c.dn[i])} m`, T.durada(t), ritme(t / d)]); }
     r.push(h('h3', {}, pas > 1 ? `Cada ${pas} km` : 'Quilòmetre a quilòmetre'), taula(['Km', 'Puja', 'Baixa', 'Temps', 'Ritme'], fl));
-    full(h('h2', {}, e.nom), h('p', {}, `${T.num(c.km, 1)} km · +${T.num(c.puja)} m · −${T.num(c.baixa)} m · ${T.durada(c.temps)}`), ...r, h('div', { class: 'fila' }, tanca()));
+    return r;
 };
+A.analisi = () => { if (activa()) T.vista('ruta', { pest: 'analisi' }); };
 const ritme = (s) => (isFinite(s) ? `${Math.floor(Math.round(s) / 60)}:${String(Math.round(s) % 60).padStart(2, '0')} /km` : '–');
 const taula = (cap, fl) => h('table', {}, h('thead', {}, h('tr', {}, ...cap.map((x) => h('th', {}, x)))), h('tbody', {}, ...fl.map((f) => h('tr', {}, ...f.map((x) => h('td', {}, x))))));
 /* Fa passar el servei de rutes per sobre d'una ruta importada, per saber-ne el ferm i el tipus de via. */
@@ -115,6 +104,7 @@ A.lents = (on) => {
 };
 
 /* ---- Guiatge en directe ---- */
+A.veu = (t) => { if (!S.veu || !window.speechSynthesis) return; const u = new SpeechSynthesisUtterance(t); u.lang = 'ca-ES'; const v = speechSynthesis.getVoices().find((x) => /^ca/i.test(x.lang)); if (v) u.voice = v; speechSynthesis.speak(u); };
 let vigila = null, pantalla = null, mk = null, seg = null;
 const metres = (a, b, p) => { const c = Math.cos((p.y * Math.PI) / 180) * 111195, X = (q) => (q.x - p.x) * c, Y = (q) => (q.y - p.y) * 111195, dx = X(b) - X(a), dy = Y(b) - Y(a), L = dx * dx + dy * dy, u = L ? Math.max(0, Math.min(1, -(X(a) * dx + Y(a) * dy) / L)) : 0; return Math.hypot(X(a) + u * dx, Y(a) + u * dy); };
 A.guia = () => {
@@ -138,7 +128,7 @@ function posicio(g) {
         mira(seg.i - 20, Math.min(n, seg.i + 250)); if (m > 60) mira(1, n);
         if (m < 60) seg.i = k;
         const falta = (c.d[n - 1] - c.d[seg.i]) / 1000, puja = c.puja - c.up[seg.i], resta = c.temps - c.t[seg.i], prox = e.wps.map((w) => [c.d[G.proper(e.pts, w)] - c.d[seg.i], w.nom]).filter(([d]) => d > 15).sort((a, b) => a[0] - b[0])[0];
-        const fora = m > Math.max(50, g.coords.accuracy * 1.5); if (fora && !seg.fora) navigator.vibrate?.([300, 120, 300]); seg.fora = fora;
+        const fora = m > Math.max(50, g.coords.accuracy * 1.5); if (fora && !seg.fora) { navigator.vibrate?.([300, 120, 300]); A.veu(`T’has desviat del camí. És a ${Math.round(m)} metres.`); } if (!fora && seg.fora) A.veu('Tornes a ser al camí.'); const kf = Math.floor(falta); if (seg.kf == null) seg.kf = kf; else if (kf < seg.kf && !fora) { seg.kf = kf; A.veu(kf ? `Falten ${kf + 1} quilòmetres.` : 'Falta un quilòmetre.'); } seg.fora = fora;
         cap = fora ? `T’has desviat: el camí és a ${T.num(m)} m` : falta < 0.04 && seg.i > n / 2 ? 'Has arribat!' : prox ? `${prox[1]} a ${prox[0] < 1000 ? T.num(prox[0]) + ' m' : T.num(prox[0] / 1000, 1) + ' km'}` : e.nom;
         const f = Date.now() + resta * 1000; l = [dt('Falten', T.num(falta, 1), 'km'), dt('Per pujar', T.num(Math.max(0, puja)), 'm'), dt('Arribada', T.hora(f), '')];
         T.cinta.fixa(seg.i);
@@ -150,7 +140,7 @@ function posicio(g) {
 A.deixaGuia = () => {
     if (vigila != null) navigator.geolocation.clearWatch(vigila); vigila = null; pantalla?.release?.(); pantalla = null; mk?.remove(); $('#guiatge').hidden = true; $('#guiatge').classList.remove('fora'); T.mapa.fet = null;
     const g = seg?.gr || []; seg = null; T.mapa.pinta();
-    if (g.length > 5) A.diu('Vols desar el recorregut que has fet?', ['Desa’l com a etapa', () => { T.fita(); T.nova({ nom: `Gravada ${new Date(g[0].t).toLocaleDateString('ca', { day: 'numeric', month: 'long' })}`, pts: g }); T.avisa(); }]);
+    if (g.length > 5) A.diu('Vols desar el recorregut que has fet?', ['Desa’l', () => pensa(async () => { const n = `Sortida del ${new Date(g[0].t).toLocaleDateString('ca', { day: 'numeric', month: 'long' })}`, r = await T.bib.afegeix([{ id: T.id(), nom: n, color: 0, mode: S.mode, vis: true, pts: g, wps: [] }], n); A.obreRuta(r.id); })]);
 };
 
 /* ---- Neteja ---- */
@@ -211,7 +201,5 @@ A.incrusta = () => pensa(async () => {
     const t = `<iframe src="${location.origin}${location.pathname}?visor#r${await G.empaqueta(l)}" width="100%" height="560" style="border:0" allow="fullscreen" title="Mapa de la ruta"></iframe>`, a = h('textarea', { class: 'camp', rows: 5, readonly: true }, t);
     full(h('h2', {}, 'Posa el mapa al teu web'), h('p', {}, 'Enganxa aquest codi a la pàgina on vulguis que surti la ruta.'), a, h('div', { class: 'fila' }, h('button', { class: 'bt fort', onclick: () => { $('#full').close(); A.copia(t, 'Codi copiat.'); } }, 'Copia el codi'), tanca()));
 });
-A.resta = (on) => obreMenu(on, op('Compara alternatives', A.alternatives), op('Inventa’m una volta', () => A.volta()), h('hr'), op('Neteja el registre GPS', A.neteja), op('Esborra una zona', A.goma), op('Alleugereix la ruta', A.alleuja), op('Corregeix l’altitud', A.altitud), op('Reconeix els camins', A.reconeix), h('hr'), op('Quadern per imprimir', A.quadern), op('Copia un enllaç', A.comparteix), op('Posa el mapa al teu web', A.incrusta), op('Baixa el mapa per anar sense cobertura', A.offline));
-
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
