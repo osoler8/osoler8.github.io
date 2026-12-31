@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Traça · dibuixa la teva ruta</title>
+<meta name="description" content="Planifica rutes, analitza activitats, mira quin temps farà a cada punt i on seràs quan es pongui el sol. Gratuït, en català i sense registre.">
+<meta name="theme-color" content="#e0242f">
+<link rel="icon" href="icona.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<link rel="stylesheet" href="estil.css">
+</head>
+<body>
+<div id="mapa" aria-label="Mapa"></div>
+
+<header id="cap">
+    <button id="marca" title="Què és Traça"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M3 6h28v10H3z" fill="#fff"/><path d="M3 18h28v10H3z" fill="#e0242f"/></svg><b>Traça</b></button>
+    <form id="ordre" role="search" autocomplete="off">
+        <input id="diu" type="text" aria-label="Escriviu un lloc o una ordre" placeholder="Digues on vols anar" enterkeyhint="go" autocapitalize="off" spellcheck="false">
+        <kbd>/</kbd>
+        <div id="suggeriments" role="listbox" hidden></div>
+    </form>
+</header>
+
+<section id="pal" aria-label="Etapes"><div id="banderoles"></div></section>
+
+<nav id="controls" aria-label="Controls del mapa">
+    <button data-fa="mes" title="Apropa">＋</button>
+    <button data-fa="menys" title="Allunya">－</button>
+    <button data-fa="soc" title="On soc"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+    <button data-fa="tres" title="Relleu en 3D" aria-pressed="false">3D</button>
+    <button data-fa="mapes" title="Tria el mapa"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5zM3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg></button>
+    <button data-fa="aprop" title="Què hi ha a prop de la ruta"><svg viewBox="0 0 24 24"><path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/></svg></button>
+</nav>
+
+<section id="cinta" aria-label="Perfil i horari">
+    <nav id="eines" aria-label="Eines"></nav>
+    <div id="tauler"></div>
+    <div id="llenc"><canvas id="cel"></canvas><canvas id="damunt"></canvas><div id="accions"></div></div>
+</section>
+
+<section id="benvinguda" hidden>
+    <h1>Cap a on anem?</h1>
+    <button class="bd" style="--c:#e0242f" data-fa="dibuixa"><b>Dibuixa una ruta</b><span>Clica el mapa i segueix els camins</span></button>
+    <button class="bd" style="--c:#f5b800" data-fa="obre"><b>Obre un fitxer</b><span>GPX, FIT, TCX, KML o GeoJSON</span></button>
+    <button class="bd" style="--c:#1769e0" data-fa="volta"><b>Inventa’m una volta</b><span>Digues quants quilòmetres vols fer</span></button>
+    <button class="bd" style="--c:#12924f" data-fa="exemple"><b>Puja a Sant Jeroni</b><span>Una ruta de mostra, a Montserrat</span></button>
+</section>
+
+<section id="guiatge" aria-live="polite" hidden></section>
+<div id="menu" hidden></div>
+<div id="avisos" role="status" aria-live="polite"></div>
+<dialog id="full"></dialog>
+<article id="quadern"></article>
+<div id="deixa" hidden>Deixa’l anar aquí</div>
+<input id="fitxer" type="file" accept=".gpx,.fit,.tcx,.kml,.kmz,.geojson,.json" multiple hidden>
+
+<script src="vendor/maplibre-gl.js"></script>
+<script src="js/geo.js"></script>
+<script src="js/serveis.js"></script>
+<script src="js/estat.js"></script>
+<script src="js/exemple.js"></script>
+<script src="js/formats.js"></script>
+<script src="js/lents.js"></script>
+<script src="js/meteo.js"></script>
+<script src="js/mapa.js"></script>
+<script src="js/cinta.js"></script>
+<script src="js/ordres.js"></script>
+<script src="js/app.js"></script>
+<script src="js/mes.js"></script>
+</body>
+</html>
